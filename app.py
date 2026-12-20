@@ -1,34 +1,33 @@
-import json
-import os
-import re
-from typing import List, Tuple
+    st.session_state.pending_question = ""
+    question = question.strip()
+    if question:
+        st.session_state.messages.append({"role": "user", "content": question})
+        with st.chat_message("user"):
+            st.markdown(question)
+        with st.chat_message("assistant"):
+            if looks_like_crisis(question):
+                answer = (
+                    "I'm sorry things feel so difficult. Your safety matters. If you may act on thoughts "
+                    "of harming yourself or someone else, contact local emergency services now or go to "
+                    "the nearest emergency department. If possible, tell a trusted person and ask them "
+                    "to stay with you while you get help."
+                )
+                st.warning("This may be an urgent safety concern.")
+                st.markdown(answer)
+            elif not api_key:
+                answer = "Please enter your Groq API key in the sidebar or add it to Streamlit Secrets."
+                st.error(answer)
+            else:
+                try:
+                    with st.spinner("MindMate is preparing a response..."):
+                        answer = ask_groq(question, api_key, st.session_state.model_name, st.session_state.vector_store)
+                    st.markdown(answer)
+                    speak_text(answer)
+                except Exception as error:
+                    answer = "I could not get a response from Groq. Check your API key and model ID. Details: " + str(error)
+                    st.error(answer)
+            st.session_state.messages.append({"role": "assistant", "content": answer})
+            st.caption("AI-generated educational support • Not a diagnosis")
 
-import streamlit as st
-import streamlit.components.v1 as components
-from groq import Groq
-from pypdf import PdfReader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_community.vectorstores import FAISS
-from langchain_community.embeddings import HuggingFaceEmbeddings
-
-
-# ----------------------------- Page setup -----------------------------
-st.set_page_config(
-    page_title="MindMate AI | Mental Wellness Companion",
-    page_icon="🧠",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
-
-st.markdown(
-    """
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
-    :root { --ink:#18243a; --muted:#718096; --teal:#12b8a6; --violet:#7657e8; }
-    html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
-    .stApp {
-      background: radial-gradient(circle at 88% 5%, rgba(118,87,232,.10), transparent 26%),
-                  radial-gradient(circle at 5% 20%, rgba(18,184,166,.10), transparent 28%), #f7f9fd;
-    }
-    [data-testid="stSidebar"] { background:linear-gradient(180deg,#14253e 0%,#203c5b 100%); }
-    [data-testid="stSidebar"] * { color:#f5f8ff !important; }
+st.markdown("---")
+st.caption("MindMate AI • Hackathon demonstration • No database or persistent storage")
